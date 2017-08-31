@@ -91,7 +91,7 @@ public class WayfGuiceModule extends AbstractModule {
 
 UserDaoDbImpl.java:
 ```java
-ublic class UserDaoDbImpl implements UserDao {
+public class UserDaoDbImpl implements UserDao {
     private static final Logger LOG = LoggerFactory.getLogger(UserDaoDbImpl.class);
 
     @Inject
