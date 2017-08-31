@@ -3,6 +3,10 @@
 * [Serialization Policy](#serialization-policy)  
 
 ## Vert.x 
+### Overview
+The wayf-cloud is accessible via a RESTful API. The inbound requests are serviced with vert.x, a lightweight event-driven framework focused on throughput. Vert.x listens for inbound requests on an event loop. These events are immediately consumed and moved off of the event loop, freeing it up to accept more requests. After processing, the response is able to be written on any available thread. Due to powerful design but small footprint, vert.x is able to process thousands of requests per second.
+
+### Implementation
 
 ## Serialization Policy
 ### Overview
