@@ -1,5 +1,5 @@
 ##### Table of Contents  
-* [Vert.x](#vert.x)  
+* [Vert.x](#vertx)  
 * [Serialization Policy](#serialization-policy)  
 
 ## Vert.x 
