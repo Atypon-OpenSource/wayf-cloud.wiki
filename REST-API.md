@@ -1,12 +1,38 @@
 ##### Table of Contents  
 * [Vert.x](#vertx)  
 * [Serialization Policy](#serialization-policy)  
+* [Request Context](#request-context)  
 
 ## Vert.x 
 ### Overview
-The wayf-cloud is accessible via a RESTful API. The inbound requests are serviced with vert.x, a lightweight event-driven framework focused on throughput. Vert.x listens for inbound requests on an event loop. These events are immediately consumed and moved off of the event loop, freeing it up to accept more requests. After processing, the response is able to be written on any available thread. Due to powerful design but small footprint, vert.x is able to process thousands of requests per second.
+The wayf-cloud is accessible via a RESTful API. The inbound requests are serviced with vert.x, a lightweight event-driven framework focused on throughput. Vert.x listens for inbound requests on an event loop. These events are immediately consumed and moved off of the event loop, freeing it up to accept more requests. After processing, the response is able to be written on any available thread. 
+
+The Reactive streams library is used to switch requests off of the inbound Vert.x event loop. It is important not to do any processing on the event loop so that it is free to service new requests.
 
 ### Implementation
+#### Vert.x
+The root of the Vert.x implementation is ```com.atypon.wayf.verticle.WayfVerticle```. It is in this class that the settings relevant for the web service are configured. What would traditionally be referred to as a controller in a MVC architecture is denoted in the WAYF cloud as an implementation of ```com.atypon.wayf.verticle.routing.RoutingProvider```. Each implementation of the routing provider must tell the root verticle which endpoints it requires and how to route the. For example, all requests for the User type would be defined in ```com.atypon.wayf.verticle.routing.UserRouting```.
+
+#### Request Handling
+In order to ensure the requirement that requests are immediately switched from the Vert.x event loop, ```com.atypon.wayf.verticle.WayfRequestHandlerFactory``` is provided. When defining how to handle an inbound request for Vert.x, handling of the request can be wrapped in a call to the factory. Handlers returned by the factory will automatically move the request off of the event loop, preventing the loop from being blocked. 
+
+In practice, this will look like:
+
+```java
+public class UserRouting implements RoutingProvider {
+    @Inject
+    private WayfRequestHandlerFactory handlerFactory;
+
+    @Override
+    public void addRoutings(Router router) {
+        router.post(USER_BASE_URL).handler(handlerFactory.single((rc) -> createUser(rc)));
+        router.get(READ_USER).handler(handlerFactory.single((rc) -> readUser(rc)));
+    }
+}
+```
+
+In addition to moving the request to a processing thread, the WayfHandlerFactory will allow for uniform request processing across endpoint. That is, it can process the request and write the response to the client in a uniform manner. The developer does not need to handle serialization nor request context work. 
+
 
 ## Serialization Policy
 ### Overview
@@ -19,3 +45,7 @@ There are two classes which reference the Jackson library, ```com.atypon.wayf.re
 In a more mature solution, the Jackson ObjectMapper should be managed on its own and not as a part of the Vert.x library. This may then be accessed in a static manner. This pattern would ensure that each call to Jackson receives the same policy and removes the possibility of transformation errors. 
 
 In the current implementation, the API types are used in the business logic. This means that the Publisher type messaged in by an end-user will be the same Java type operated on by the core business logic. Considering how tightly the structure of the types are coupled with the serialized representations, this is not ideal. For example, renaming or restructuring a field for changes in business logic would cause a breaking API change. At some point there should be a translation layer that can map the versioned API types to versionless domain objects.
+
+## Request Context
+### Overview
+`
