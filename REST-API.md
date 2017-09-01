@@ -1,6 +1,7 @@
 ##### Table of Contents  
 * [Vert.x](#vertx)  
 * [Serialization Policy](#serialization-policy)  
+* [Request Processing](#request-processing)
 * [Request Context](#request-context)  
 
 ## Vert.x 
