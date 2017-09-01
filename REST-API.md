@@ -44,8 +44,13 @@ There are two classes which reference the Jackson library, ```com.atypon.wayf.re
 ### Future Considerations
 In a more mature solution, the Jackson ObjectMapper should be managed on its own and not as a part of the Vert.x library. This may then be accessed in a static manner. This pattern would ensure that each call to Jackson receives the same policy and removes the possibility of transformation errors. 
 
-In the current implementation, the API types are used in the business logic. This means that the Publisher type messaged in by an end-user will be the same Java type operated on by the core business logic. Considering how tightly the structure of the types are coupled with the serialized representations, this is not ideal. For example, renaming or restructuring a field for changes in business logic would cause a breaking API change. At some point there should be a translation layer that can map the versioned API types to versionless domain objects.
+In the current implementation, the API types are used in the business logic. This means that the Publisher type messaged in by an end-user will be the same Java type operated on by the core business logic. Considering how tightly the structure of the types are coupled with the serialized representations, this is not ideal. For example, renaming or restructuring a field for changes in business logic would cause a breaking API change. At some point there should be a translation layer that can map the versioned API types to version-less domain objects.
 
 ## Request Context
 ### Overview
-`
+Sometimes it is necessary to know information about how a particular request made it to the system. Understanding who made the request and what front-door was used can be extremely useful in debugging failure or profiling a system. To expose this information in an easily accessible way, the idea of the ```com.atypon.wayf.request.RequestContext``` object was created. All request level datapoints are stored in this object.
+
+### Implementation
+As outlined in the "Request Handling" section above, all calls through the REST API are processed in a uniform manner. This is leveraged for the RequestContext. The inbound HTTP request is fed to the ```com.atypon.wayf.request.RequestContextFactory```. This factory then scrapes all relevant information to a ```com.atypon.wayf.request.RequestContext``` object.
+
+In order for the RequestContext to be accessible anywhere in the application stack, it is stored in ThreadLocal. This can be accessed via standard tool, ```com.atypon.wayf.request.RequestContextAccessor```. This is a simple class but provides a uniform API for retrieving and setting the RequestContext.
