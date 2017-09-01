@@ -19,6 +19,7 @@ Getting Started
 
 
 ## Core Technologies
+The following is intended to serve as a high level overview of the various technologies employed by the WAYF cloud. It is expected that developers have an understanding of the functionality provided by each library as well as how to use it.
 ### Git
 [Guide](https://git-scm.com/documentation)
 ### Maven
