@@ -20,9 +20,16 @@ Getting Started
 
 ## Core Technologies
 ### Git
+[Guide](https://git-scm.com/documentation)
 ### Maven
-### Mysql
+[Guide](https://maven.apache.org/guides/getting-started/)
+### MySQL
+[Guide](http://www.mysqltutorial.org/)
 ### Redis
+[Guide](https://redis.io/topics/quickstart)
 ### Java 8
+[Guide](https://github.com/winterbe/java8-tutorial)
 ### Vert.x
+[Guide](http://vertx.io/docs/vertx-core/java/)
 ### Reactive Streams
+[Guide](https://github.com/Froussios/Intro-To-RxJava)
