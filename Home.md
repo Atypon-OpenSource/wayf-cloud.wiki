@@ -9,7 +9,7 @@ Getting Started
     * [Mysql](#mysql)
     * [Redis](#redis)
     * [Java 8](#java-8)
-    * [Vert.x](#vert-x)
+    * [Vert.x](#vertx)
     * [Reactive Streams](#reactive-streams)
 * Continuous Integration
     * Travis build
