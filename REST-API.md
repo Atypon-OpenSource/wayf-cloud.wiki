@@ -2,7 +2,7 @@
 * [Vert.x](#vertx)  
 * [Serialization Policy](#serialization-policy)  
 * [Request Context](#request-context)  
-* [Input Sources
+* [Request/Response Processing](#request-response-processing)
 
 ## Vert.x 
 ### Overview
@@ -55,3 +55,12 @@ Sometimes it is necessary to know information about how a particular request mad
 As outlined in the "Request Handling" section above, all calls through the REST API are processed in a uniform manner. This is leveraged for the RequestContext. The inbound HTTP request is fed to the ```com.atypon.wayf.request.RequestContextFactory```. This factory then scrapes all relevant information to a ```com.atypon.wayf.request.RequestContext``` object.
 
 In order for the RequestContext to be accessible anywhere in the application stack, it is stored in ThreadLocal. This can be accessed via standard tool, ```com.atypon.wayf.request.RequestContextAccessor```. This is a simple class but provides a uniform API for retrieving and setting the RequestContext.
+
+## Request/Response Processing
+### Overview
+Most of the data sent to the WAYF REST API is transmitted via the HTTP request body or URL. The request body is serialized as a Java type as defined by the process in the "Serialization Policy" section. The URL values can be sent as path parameters or query parameters. However, in some requests, values may be read from HTTP request headers or the client's cookie.
+
+In a similar fashion, most data response from the server are put in the HTTP response body. However, there are instances where data is set in the response headers and client's cookie.
+
+### Implementation
+The input/output processing is standardized into two classes: ```com.atypon.wayf.request.RequestReader``` and ```com.atypon.wayf.request.RequestWriter```. These encapsulate Vert.x specific functionality for reading and writing responses. Furthermore, these classes also wrap the serialization calls. So long as the core serialization policy has been successfully configured, the invoker does not need to know about the policy or its implementing technology.
