@@ -3,6 +3,7 @@
 * [Serialization Policy](#serialization-policy)  
 * [Request Context](#request-context)  
 * [Request/Response Processing](#request-response-processing)
+* [Naming Pattern](#naming-pattern)
 
 ## Vert.x 
 ### Overview
@@ -64,3 +65,40 @@ In a similar fashion, most data response from the server are put in the HTTP res
 
 ### Implementation
 The input/output processing is standardized into two classes: ```com.atypon.wayf.request.RequestReader``` and ```com.atypon.wayf.request.RequestWriter```. These encapsulate Vert.x specific functionality for reading and writing responses. Furthermore, these classes also wrap the serialization calls. So long as the core serialization policy has been successfully configured, the invoker does not need to know about the policy or its implementing technology.
+
+## Naming Pattern
+### Overview
+While each type may not require a full API, the endpoints for each type should be implemented in a consistent and predictable manner. For version 1 of a User object with an ID of 123, the endpoints would look like:
+
+```
+CREATE - POST - /1/user
+READ - GET - /1/user/123
+UPDATE - PUT - /1/user/123
+DELETE - DELETE - /1/user/123
+FILTER - GET - /1/users?ids=123
+```
+
+With the exception of the "filter" endpoint, these are all standard REST implementations. The filter call is used to represent when the user intends to operate against the full set of User objects, hence the plural name of "users". For this, each filter criteria is passed in as a query param. For example, if the set of users that have a pre-determined set of IDs are required, this can be expressed with "ids=123,456,789". If, instead, the set of users with a first name of John are needed, this may be expressed with "firstName=John". Each query parameter constraint is "anded" with each other. So, if the query string looked like "ids=1,2&firstName=John" only Users with an id of 1 or 2 and a first name of John would be returned.
+
+### Implementation
+The set of available query parameters is expressed on the backend as a query object. For a User, this is ```com.atypon.wayf.data.user.UserQuery```.  The query object is constructed in the controller (UserRouting) with the utility method ```com.atypon.wayf.request.RequestParamMapper.mapParams```. This method will map all query parameters that match a field on the query definition. 
+
+The query object is then passed down the application stack to the database and used in the DB constraints. The query fields are represented in the constraint as two conditions. One is whether the field exists and the other constrains the data against the input. For user IDs, this looks like:
+
+```sql  WHERE (:nullIds OR u.id IN (:ids)) ```
+
+Where UserQuery has a method:
+
+```java
+
+    /**
+     * Database use only
+     */
+    public boolean isNullIds() {
+        return ids == null;
+    }
+```
+
+This pattern prevents the database from constraining against fields that were omitted as a filter criteria.
+
+Lastly, these calls have the potential to return large datasets. Every call to the server supports "limit" and "offset" query parameters for paging through the result set. If a limit is not specified, the DB utilities will default to 30. The "Link" response header will alert the client if there is more data in the resultset to paginate over.
