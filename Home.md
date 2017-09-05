@@ -1,7 +1,8 @@
 Getting Started
 * [System Overview](#system-overview)
     * [Cloud](#cloud)
-    * [Widget](#clients)
+    * [Widget](#widget)
+    * [Clients](#clients)
     * [Admin](#admin)
 * [Core Technologies](#core-technologies)
     * [Git](#git)
