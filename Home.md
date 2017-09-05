@@ -11,7 +11,7 @@ Getting Started
     * [Java 8](#java-8)
     * [Vert.x](#vertx)
     * [Reactive Streams](#reactive-streams)
-* Continuous Integration(#continuous-integration)
+* [Continuous Integration](#continuous-integration)
     * [Travis CI](#travis-ci)
     * [DB Bootstrap](#db-bootstrap)
     * [Test cases](#test-cases)
