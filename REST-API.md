@@ -85,7 +85,9 @@ The set of available query parameters is expressed on the backend as a query obj
 
 The query object is then passed down the application stack to the database and used in the DB constraints. The query fields are represented in the constraint as two conditions. One is whether the field exists and the other constrains the data against the input. For user IDs, this looks like:
 
-```sql  WHERE (:nullIds OR u.id IN (:ids)) ```
+```sql  
+WHERE (:nullIds OR u.id IN (:ids))
+```
 
 Where UserQuery has a method:
 
@@ -101,4 +103,4 @@ Where UserQuery has a method:
 
 This pattern prevents the database from constraining against fields that were omitted as a filter criteria.
 
-Lastly, these calls have the potential to return large datasets. Every call to the server supports "limit" and "offset" query parameters for paging through the result set. If a limit is not specified, the DB utilities will default to 30. The "Link" response header will alert the client if there is more data in the resultset to paginate over.
+Lastly, these calls have the potential to return large datasets. Every call to the server supports "limit" and "offset" query parameters for paging through the result set. If a limit is not specified, the DB utilities will default to 30. The "Link" response header will alert the client if there is more data in the resultset to paginate over. This is demonstrated in the ```com.atypon.wayf.request.ResponseWriterTest``` test case.
