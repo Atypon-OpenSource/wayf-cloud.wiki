@@ -11,11 +11,11 @@ Getting Started
     * [Java 8](#java-8)
     * [Vert.x](#vertx)
     * [Reactive Streams](#reactive-streams)
-* Continuous Integration
-    * Travis build
-    * DB boostrap
-    * Test cases
-    * Codecov.io
+* Continuous Integration(#continuous-integration)
+    * [Travis CI](#travis-ci)
+    * [DB Bootstrap](#db-bootstrap)
+    * [Test cases](#test-cases)
+    * [Codecov.io](#codecovio)
 
 
 ## Core Technologies
@@ -41,3 +41,30 @@ Vert.x is a node-eque event loop that provides the HTTP server. More information
 ### Reactive Streams
 [Guide](https://github.com/Froussios/Intro-To-RxJava)  
 Reactive streams allows for event based development with a strong focus on multi-threading. It is important to understand the Reactive API and it's features before working on the cloud.
+
+## Continuous Integration
+### Travis CI
+Travis CI is a build tool that allows for projects to be built in a freshly installed environment each time. Dependencies, such as Redis and MySQL, are installed from scratch on each build. This provides both a built-in data cleanup as well as isolation from from other builds or user actions. For open source projects, Travis is free. 
+
+### DB Bootstrap
+As mentioned above, each Travis build is run against a newly installed MySQL database. Because of this, the database schema, tables, and user must be bootstrapped into the new instance on each test run. The two files that specifically address this are ```src/test/resources/create_wayf_db.sql``` and ```src/test/resources/create_wayf_tables.sql```.
+
+In addition to table structures, a default administrative user, password, and API token are created in the migration. The test cases rely upon this default user. For deployed instances, this user allows an admin to log into a new environment for the first time and create additional administrators. The default user should be deleted from deployed instances of the code once additional administrators are created.
+
+### Test Cases
+The reliability of the WAYF cloud is ensured via automated test coverage. Core system utilities have unit tests. However, the vast majority of business logic is covered with integration tests. These integration tests extends ```com.atypon.wayf.verticle.routing.BaseHttpTest```. This base class is configured with test utilities that wrap specific HTTP calls. For example, requests to create a publisher would be found in ```com.atypon.wayf.integration.PublisherTestUtil```. Each test util will take input, serialize it, execute a HTTP request against an embedded WAYF server and make assertions on the output. The output is compared to static JSON files located in the codebase. ```com.atypon.wayf.integration.HttpTestUtil``` contains some useful methods in comparing and manipulating JSON. It will also allow for JSON comparisons that will ignore and server generated fields -- such as IDs and createdDates -- in the form of a field blacklist.
+
+The integration tests are very strict on the response from the server. For example, the following are NOT considered equivalent:
+
+```
+{ "id": null } vs {"id": {} }
+{ "ids" : [] } vs { "ids" : {} }
+{ "id": null } vs { "id": null, "modifiedDate" : null }
+```
+The point of such strict output is to ensure consistent responses to third-party clients. 
+In addition to the test utilities, the ```com.atypon.wayf.verticle.routing.BaseHttpTest``` will also log all of the HTTP request/response for a test class. The location of this file is the constructor argument to each instance of BaseHttpTest. This can be a useful file in helping a developer understand the client/server interactions. It does not drive any test logic.
+
+The build process runs the entire test suite. The test suite relies upon the default token for the administrative user remaining the value that was set in the database bootstrap. Logging in as this user will reset the token and cause test case failures.
+
+### Codecov.io
+Test coverage is tracked by codecov.io. This is free for opensource projects. This is mainly useful for understanding the test coverage impact of pull requests.
