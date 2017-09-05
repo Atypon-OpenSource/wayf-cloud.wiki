@@ -3,7 +3,7 @@
 * [Serialization Policy](#serialization-policy)  
 * [Request Context](#request-context)  
 * [Request/Response Processing](#request-response-processing)
-* [Naming Pattern](#naming-pattern)
+* [Endpoint Design](#endpoint-design)
 
 ## Vert.x 
 ### Overview
@@ -66,7 +66,7 @@ In a similar fashion, most data response from the server are put in the HTTP res
 ### Implementation
 The input/output processing is standardized into two classes: ```com.atypon.wayf.request.RequestReader``` and ```com.atypon.wayf.request.RequestWriter```. These encapsulate Vert.x specific functionality for reading and writing responses. Furthermore, these classes also wrap the serialization calls. So long as the core serialization policy has been successfully configured, the invoker does not need to know about the policy or its implementing technology.
 
-## Naming Pattern
+## Endpoint Design
 ### Overview
 While each type may not require a full API, the endpoints for each type should be implemented in a consistent and predictable manner. For version 1 of a User object with an ID of 123, the endpoints would look like:
 
