@@ -1,8 +1,8 @@
 Getting Started
-* System Overview
-    * Cloud
-    * Widget
-    * Admin
+* [System Overview](#system-overview)
+    * [Cloud](#cloud)
+    * [Widget](#clients)
+    * [Admin](#admin)
 * [Core Technologies](#core-technologies)
     * [Git](#git)
     * [Maven](#maven)
@@ -17,6 +17,18 @@ Getting Started
     * [Test cases](#test-cases)
     * [Codecov.io](#codecovio)
 
+## System Overview
+### Cloud
+The term "cloud" is used to referred to the deployed instance of the wayf-cloud Java application. It provides a RESTful Java API for third parties to interact with. Portions of the API are restricted to registered publishers or authenticated administrators. However, any user of the WAYF cloud may access the data collected for their device at any time.
+
+### Widget
+In order to facilitate publisher integrations, a small Javascript file is provided to each publisher upon their approved registration. This file contains publisher specific applications keys that allows them to register devices with the WAYF cloud by associating a device with a publisher specific "local ID". The template for this file may be found in ```src/main/resources/wayf_widget_template.js```. 
+
+### Clients
+The "widget" is intended to only support registering a device against a local ID. For full integration of all available publisher actions, technology specific clients are provided. For example [Java](https://github.com/Atypon-OpenSource/wayf-client-java) and [Node](https://github.com/Atypon-OpenSource/wayf-client-node)
+
+### Admin
+The user interface portion of the application is found in the [Admin App](https://github.com/Atypon-OpenSource/wayf-admin). Here publishers may request to be a member of the platform, users may view their data, and administrators can perform tasks vital to the WAYF system.
 
 ## Core Technologies
 The following is intended to serve as a high level overview of the various technologies employed by the WAYF cloud. It is expected that developers have an understanding of the functionality provided by each library as well as how to use it.
