@@ -1,5 +1,6 @@
 ##### Table of Contents  
-* [Authentication Methods](#authentication-methods)  
+* [Authentication Methods](#authentication-methods) 
+    * [JWT](#jwt)
 * [Implementation](#implementation)  
 
 ## Authentication Methods
