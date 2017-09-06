@@ -1,7 +1,12 @@
 ##### Table of Contents  
 * [Authentication Methods](#authentication-methods) 
     * [JWT](#jwt)
-* [Implementation](#implementation)  
+    * [Token](#token)
+    * [Email and Password](#email-and-password)
+* [Implementation](#implementation) 
+    * [Data Type](#data-types)
+    * [AuthenticationFacade](#authenticationfacade)
+    * [AuthenticatedEntity Access](#authenticatedentity-access)
 
 ## Authentication Methods
 ### JWT
@@ -51,7 +56,7 @@ The ```com.atypon.wayf.data.authentication.Authenticatable``` interface is a mar
 ### AuthenticationFacade
 The ```com.atypon.wayf.facadeAuthenticationFacade``` abstracts a lot of the lower level authentication logic from the rest of the WAYF cloud. The AuthenticationFacade is agnostic of the authentication type and authenticatable entities. The logic for each type of authentication is delegated down to implementation specific business code. The core AuthenticationFacade, however, does a lot of work in caching the authentication credentials and the parties they resolve to. 
 
-## AuthenticatedEntity Access
+### AuthenticatedEntity Access
 The currently authenticated entity is stored in the ThreadLocal wrapper, RequestContext. This value can be accessed via ```RequestContextAccessor.get().getAuthenticated();```. The result of this call will be an AuthenticatedEntity or ```null``` if no Authenticatable party is authenticated.
 
 AuthenticatedEntity has two static methods for converting the currently authenticated party to a publisher or user: ```AuthenticatedEntity.authenticatedAsPublisher``` and ```AuthenticatedEntity.authenticatedAsAdmin```. These methods will return the entity cast to the proper sub-type or it will throw an HTTP 401 exception.
