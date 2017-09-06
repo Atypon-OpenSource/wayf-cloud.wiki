@@ -1,3 +1,4 @@
+
 ## Authentication Methods
 ### JWT
 Publishers can authenticate with the WAYF cloud via the [JWT](https://jwt.io/introduction/) contained in their customized widget JS file. The JWT is enough to authenticate and identify the publisher because part of the claims that are signed during token generation are the publisher's ID. Thus, when receiving a JWT in conjunction with a local ID, the system can decrypt the token to understand which publisher is making the request.
@@ -31,3 +32,22 @@ POST - /1/user/credentials
     "password" : "test"
 }
 ```
+
+## Implementation
+### Data Types
+#### Authenticatable
+The ```com.atypon.wayf.data.authentication.Authenticatable``` interface is a marker interface used to identify which types are able to be authenticated.
+
+#### AuthenticationCredentials
+```com.atypon.wayf.data.authentication.AuthenticationCredentials``` represents credentials that can be authenticated for an Authenticatable. Credentials will have implementation specific fields -- such as email/password or tokenValue -- but all credentials will be for a specific Authenticatable type. Credentials are useful for both ensuring a party can be trusted but also in resolving a requester to a known WAYF entity.
+
+#### AuthenticatedEntity
+```com.atypon.wayf.data.authentication.AuthenticatedEntity``` is the end result of a successful authentication. Presently, an AuthenticatedEntity contains the credentials and the resolved Authenticatable entity. However, moving forward, roles and permissions associated with the authentication would be stored on this type.
+
+### AuthenticationFacade
+The ```com.atypon.wayf.facadeAuthenticationFacade``` abstracts a lot of the lower level authentication logic from the rest of the WAYF cloud. The AuthenticationFacade is agnostic of the authentication type and authenticatable entities. The logic for each type of authentication is delegated down to implementation specific business code. The core AuthenticationFacade, however, does a lot of work in caching the authentication credentials and the parties they resolve to. 
+
+## AuthenticatedEntity Access
+The currently authenticated entity is stored in the ThreadLocal wrapper, RequestContext. This value can be accessed via ```RequestContextAccessor.get().getAuthenticated();```. The result of this call will be an AuthenticatedEntity or ```null``` if no Authenticatable party is authenticated.
+
+AuthenticatedEntity has two static methods for converting the currently authenticated party to a publisher or user: ```AuthenticatedEntity.authenticatedAsPublisher``` and ```AuthenticatedEntity.authenticatedAsAdmin```. These methods will return the entity cast to the proper sub-type or it will throw an HTTP 401 exception.
